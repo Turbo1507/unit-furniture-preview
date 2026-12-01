@@ -60,7 +60,8 @@ function trName(name, lang) {
 function productById(id) { return (window.PRODUCTS || []).find(p => p.id === id || p.slug === id); }
 // у каждой модели своя страница /products/<slug>; на домене адреса без .html, локально и в превью с ним
 /* на домене и Pages адреса без .html (сервер отвечает на .html редиректом), локальный файл и старые адреса — с .html */
-const HX = /\.html$/.test(location.pathname) || location.protocol === 'file:' ? '.html' : '';
+const CLEAN_URLS = false; // пока сервер домена не отдаёт /catalog из catalog.html; когда починят, вернуть true
+const HX = !CLEAN_URLS || /\.html$/.test(location.pathname) || location.protocol === 'file:' ? '.html' : '';
 function prodHref(p) { return 'products/' + p.slug + HX; }
 
 /* куда ведёт «оформить заявку» с этой страницы (index: #request, остальные: contacts.html#form) */

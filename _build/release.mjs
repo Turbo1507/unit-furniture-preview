@@ -13,7 +13,9 @@ const OUT = path.resolve(process.argv[2] || '');
 const SITE = (process.argv[3] || 'https://unit.furniture/').replace(/\/?$/, '/');
 /* внутренние ссылки без .html: сервер отвечает на catalog.html редиректом 301 на /catalog,
    а Google должен сразу видеть канонический адрес (GitHub Pages чистые адреса тоже отдаёт) */
-const cleanLinks = h => h.replace(/(<a\b[^>]*\bhref=")((?:\.\.\/)*)((?:[\w-]+\/)*)([\w-]+)\.html(?=[?#"])/g,
+/* пока сервер домена не отдаёт /catalog из catalog.html, адреса с .html; когда починят, вернуть true */
+const CLEAN_URLS = false;
+const cleanLinks = h => !CLEAN_URLS ? h : h.replace(/(<a\b[^>]*\bhref=")((?:\.\.\/)*)((?:[\w-]+\/)*)([\w-]+)\.html(?=[?#"])/g,
   (m, a, up, dir, name) => a + up + dir + (name === 'index' ? (up || dir ? '' : './') : name));
 if (!process.argv[2] || !fs.existsSync(OUT)) throw new Error('папка выкладки не найдена: ' + OUT);
 
@@ -45,8 +47,8 @@ const PAGES = {
 };
 const PHONE = '+62 813 3917 731', MAIL = 'hello@unit.furniture', IG = 'https://www.instagram.com/unit.furniture/';
 const OG = SITE + 'og.jpg';
-const pageUrl = (l, p) => SITE + (l === 'en' ? '' : l + '/') + p;
-const prodUrl = (l, pr) => SITE + (l === 'en' ? '' : l + '/') + 'products/' + pr.slug;
+const pageUrl = (l, p) => SITE + (l === 'en' ? '' : l + '/') + (CLEAN_URLS ? p : p === 'index' ? '' : p + '.html');
+const prodUrl = (l, pr) => SITE + (l === 'en' ? '' : l + '/') + 'products/' + pr.slug + (CLEAN_URLS ? '' : '.html');
 const attr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const plain = s => String(s).replace(/<[^>]+>/g, '').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ').trim();
 
