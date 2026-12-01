@@ -102,7 +102,8 @@ function seoProduct() {
 }
 
 function renderInfo() {
-  document.title = trName(product.name, 'en') + ' | UNIT.FURNITURE';
+  // у собранных страниц /products/<slug> title подробный из release.mjs, не затираем его коротким
+  if (!window.UF_PID) document.title = trName(product.name, 'en') + ' | UNIT.FURNITURE';
   ppTrack.querySelectorAll('img').forEach(im => { im.alt = trName(product.name); });
   document.getElementById('crumbs').innerHTML =
     `<a href="${HX ? 'index.html' : './'}">${t('crumb.home')}</a><span>/</span>` +

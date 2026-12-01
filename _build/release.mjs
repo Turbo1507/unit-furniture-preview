@@ -154,10 +154,37 @@ const PRODUCTS = pv.PRODUCTS || [];
 const nameOf = (pr, l) => { let n = pr.name; if (l !== 'ru') Object.entries(win.NAME_SUFFIX_TR[l] || win.NAME_SUFFIX_TR.en).forEach(([a, b]) => { n = n.replace(a, b); }); return n; };
 const absImg = src => SITE + src.replace(/^v2\//, '');
 const enDims = d => d && d !== '—' ? d.replace(' мм', ' mm') : '';
+/* что это за предмет, для title: по имени модели не всегда понятно (Axis Stool, Type 2, Nakas). Слова из описаний pd-texts.mjs */
+const PROD_NOUN = {
+  'reason-bed': 'upholstered bed', 'awan-bed': 'upholstered bed', 'axis-bed': 'upholstered bed',
+  'sofa-a': 'sofa on metal legs', 'axis-sofa': 'sofa on metal legs', 'sofa-obsidian': 'upholstered sofa', 'sofa-anatholy': 'corner sofa',
+  'sofa-reception-restaurant': 'restaurant and lobby sofa', 'awan-sofa': 'modular corner sofa',
+  'axis-chair': 'armchair', 'awan-scandi': 'teak dining chair', 'axis-stool': 'teak stool', 'awan-core-pouf': 'upholstered pouf',
+  'axis-dining-chair': 'teak dining chair', 'reason-bar': 'teak bar stool', 'reason-dining-chair': 'teak dining chair', 'awan-pouf': 'upholstered pouf', 'awan-chair': 'teak chair',
+  'sofa-outdoor-type-1-daybed': 'teak outdoor daybed', 'sofa-outdoor-type-2-lounger': 'teak sun lounger', 'sofa-outdoor-type-3': 'teak outdoor sofa',
+  'sofa-outdoor-type-4': 'teak outdoor sofa', 'sofa-outdoor-type-5-corner': 'teak outdoor corner sofa',
+  'pillows-sofa-anatholy': 'sofa cushions', 'pillows-sofa-obsidian': 'sofa cushions', 'pillows-sofa-outdoor': 'outdoor sofa cushions',
+  'bed-nakas-l': 'bedside table', 'bed-nakas-r': 'bedside table',
+};
+function prodNoun(pr) {
+  if (PROD_NOUN[pr.slug]) return PROD_NOUN[pr.slug];
+  const n = pr.name.toLowerCase();
+  if (pr.cat === 'beds') return 'custom bed';
+  if (pr.cat === 'sofas') return 'custom sofa';
+  if (pr.cat === 'nightstands') return 'custom nightstand';
+  if (pr.cat === 'textile') return 'sofa cushions';
+  if (pr.cat === 'outdoor') return /дейбед/.test(n) ? 'outdoor daybed' : /шезлонг/.test(n) ? 'sun lounger' : /угловой/.test(n) ? 'outdoor corner sofa' : 'outdoor sofa';
+  if (/stool/.test(n)) return 'custom stool';
+  if (/bar/.test(n)) return 'bar stool';
+  if (/пуф|pouf/.test(n)) return 'custom pouf';
+  if (/dining/.test(n)) return 'dining chair';
+  return 'custom armchair';
+}
 function prodMeta(pr) {
   const en = dictOf('en'), name = nameOf(pr, 'en'), cat = plain(en[win.CAT_LABEL_KEY[pr.cat]] || pr.cat);
   const dims = enDims(pr.dims);
-  return { name, cat, t: name + ' | UNIT.FURNITURE',
+  // хвост «, daybed» в имени повторял бы слово из описания предмета
+  return { name, cat, t: `${name.replace(/, .*$/, '')}: ${prodNoun(pr)} made in Bali | UNIT.FURNITURE`,
     d: `${name}, ${cat.toLowerCase()} by UNIT.FURNITURE, made in Bali.${dims ? ' Size ' + dims + '.' : ''} Custom sizes and fabrics, price on request.` };
 }
 function prodSeo(pr, l, nl) {
