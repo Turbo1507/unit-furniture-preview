@@ -359,6 +359,26 @@ ${entries.flatMap(f => LANGS.map(l => `  <url><loc>${xml(f(l))}</loc>${alts(f)}<
 </urlset>
 `);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
+/* llms.txt: карта сайта для ИИ-поисковиков (как у Спейса и БСО), только факты из title/description страниц и карточек */
+{
+  const t = s => s.replace(/ \| UNIT\.FURNITURE$/, '');
+  const byCat = {};
+  PRODUCTS.forEach(pr => { const m = prodMeta(pr); (byCat[m.cat] = byCat[m.cat] || []).push(`- [${t(m.t)}](${prodUrl('en', pr)}): ${m.d}`); });
+  fs.writeFileSync(path.join(OUT, 'llms.txt'), `# UNIT.FURNITURE
+
+> ${PAGES.index.d}
+
+Furniture brand of UNIT (https://unitdeveloper.com/), Bali, Indonesia. Made in our own workshop in Bali; sizes, fabrics and colors are customized for each property; price on request. The site is available in ${LANGS.length} languages: ${LANGS.join(', ')}; English is at the root, other languages under /<code>/. Contacts: WhatsApp ${PHONE}, ${MAIL}, Instagram ${IG}
+
+## Main pages
+${Object.entries(PAGES).filter(([, m]) => !m.noindex && !m.product).map(([p, m]) => `- [${t(m.t)}](${pageUrl('en', p)}): ${m.d || ''}`).join('\n')}
+
+${Object.entries(byCat).map(([c, list]) => `## ${c}\n${list.join('\n')}`).join('\n\n')}
+
+## Other
+- [Sitemap](${SITE}sitemap.xml)
+`);
+}
 console.log(`release: языки ${LANGS.join(' ')}, страниц ${pagesOut}, новых картинок ${added}, в карте сайта ${entries.length * LANGS.length}, сайт ${SITE}`);
 
 /* SEO-проверка сборки: при 🔴 выкладывать нельзя */
