@@ -338,11 +338,14 @@ const withSizes = (html, dir) => html.replace(/<img\b[^>]*>/g, tag => {
   return wh ? tag.replace(/^<img/, `<img width="${wh[0]}" height="${wh[1]}"`) : tag;
 });
 const htmlDirs = ['', ...LANGS.filter(l => l !== 'en')].flatMap(d => [d, path.join(d, 'products')]).filter(d => fs.existsSync(path.join(OUT, d)));
+/* копия на GitHub Pages (/v2) та же сборка: вне домена страница сама ставит noindex, как у Спейса */
+const HOST_GUARD = `<script>/* index only on the domain: copies on other hosts stay out of search */if(!/(^|\\.)${new URL(SITE).hostname.replace(/\./g, '\\.')}$/.test(location.hostname))document.write('<meta name="robots" content="noindex,nofollow">')</script>`;
+const hostGuard = s => s.includes('index only on the domain') ? s : s.replace(/(<meta charset="UTF-8">)(\r?\n)/i, (m, a, n) => a + n + HOST_GUARD + n);
 for (const dir of htmlDirs) for (const f of fs.readdirSync(path.join(OUT, dir)).filter(f => f.endsWith('.html'))) {
   const fp = path.join(OUT, dir, f);
   // у страниц моделей <base href="../">: пути считаются от папки языка
   const baseDir = path.join(OUT, path.basename(dir) === 'products' ? path.dirname(dir) : dir);
-  fs.writeFileSync(fp, cleanLinks(withSizes(fs.readFileSync(fp, 'utf8'), baseDir).replace(/((?:href|src)=")((?:\.\.\/)?)((?:css|js)\/[\w.-]+\.(?:css|js)|assets\/qr-wa\.png)(?:\?v=\w+)?"/g, (m, a, up, p) => a + up + p + '?v=' + v(p) + '"')));
+  fs.writeFileSync(fp, cleanLinks(withSizes(hostGuard(fs.readFileSync(fp, 'utf8')), baseDir).replace(/((?:href|src)=")((?:\.\.\/)?)((?:css|js)\/[\w.-]+\.(?:css|js)|assets\/qr-wa\.png)(?:\?v=\w+)?"/g, (m, a, up, p) => a + up + p + '?v=' + v(p) + '"')));
 }
 
 /* карта сайта и robots */
