@@ -233,6 +233,20 @@ function prodBody(s, pr, l) {
   return s;
 }
 
+/* ---------- сетка каталога сразу в HTML: поисковик видит ссылки на модели без скриптов ----------
+   карточку рисует та же функция, что и в браузере, её текст берём из common.js */
+const commonJs = flatten(fs.readFileSync(path.join(SRC, 'js/common.js'), 'utf8')).replace(/\r\n/g, '\n');
+const fnSrc = n => { const m = commonJs.match(new RegExp('^const ' + n + ' = .*;$', 'm')) || commonJs.match(new RegExp('^function ' + n + '\\([^\\n]*\\}$', 'm')) || commonJs.match(new RegExp('^function ' + n + '\\([\\s\\S]*?^\\}', 'm')); if (!m) throw new Error('в common.js нет ' + n); return m[0]; };
+function catalogGrid(l) {
+  const w = { I18N: win.I18N, NAME_SUFFIX_TR: win.NAME_SUFFIX_TR, CAT_LABEL_KEY: pv.CAT_LABEL_KEY || win.CAT_LABEL_KEY, __uf_lang: l };
+  const c = vm.createContext({ window: w, document: { documentElement: { lang: l } }, HX: CLEAN_URLS ? '' : '.html' });
+  vm.runInContext(['escapeHtml', 't', 'curLang', 'trTable', 'catLabel', 'trDims', 'trName', 'prodHref', 'productCard'].map(fnSrc).join('\n'), c);
+  c.list = PRODUCTS.map(p => ({ ...p, img: p.img && p.img.replace(/^v2\//, ''), life: p.life && p.life.replace(/^v2\//, '') }));
+  const h = vm.runInContext('list.map((p, i) => productCard(p, { studio: true, eager: i < 4, first: i === 0 })).join("")', c);
+  return l === 'en' ? h : h.replace(/src="assets\//g, 'src="../assets/');
+}
+const GRID = /(<div class="products feat-grid" id="products">)(<\/div>)/;
+
 /* ---------- сборка ---------- */
 let pagesOut = 0;
 LANGS.filter(l => l !== 'en').forEach(l => fs.rmSync(path.join(OUT, l), { recursive: true, force: true }));
@@ -253,6 +267,7 @@ for (const p of Object.keys(PAGES)) {
     s = s.replace(/<meta name="viewport"[^>]*>/, m => m + nl + redirect);
     if (l !== 'en' && l !== 'ru') s = s.replace(/(<script src="js\/i18n\.js[^"]*"><\/script>)/, `$1${nl}<script src="js/i18n-${l}.js"></script>`);
     if (R) s = subdir(s);
+    if (p === 'catalog') s = s.replace(GRID, (m, a, z) => a + catalogGrid(l) + z);
     const dir = path.join(OUT, R ? l : '');
     fs.mkdirSync(dir, { recursive: true });
     if (PAGES[p].product) {
