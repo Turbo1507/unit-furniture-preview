@@ -92,8 +92,7 @@ function seoProduct() {
   let ld = document.getElementById('ldProduct');
   if (!ld) { ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'ldProduct'; document.head.appendChild(ld); }
   ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
-    { '@type': 'Product', name, description: desc, url, category: catLabel(product.cat), image: photos.map(p => abs(p.src)),
-      brand: { '@type': 'Brand', name: 'UNIT.FURNITURE' }, manufacturer: { '@id': base + '#org' } },
+    { '@type': 'ItemPage', '@id': url + '#webpage', url, name, description: desc, image: photos.map(p => abs(p.src)), publisher: { '@id': base + '#org' } },
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: t('crumb.home'), item: base },
       { '@type': 'ListItem', position: 2, name: t('nav.catalog'), item: base + 'catalog' },

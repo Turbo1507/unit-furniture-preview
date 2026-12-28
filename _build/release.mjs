@@ -191,8 +191,8 @@ function prodSeo(pr, l, nl) {
   const m = prodMeta(pr), dict = dictOf(l), url = prodUrl(l, pr);
   const imgs = [pr.life, pr.img].filter(Boolean).map(absImg);
   const ld = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'Product', name: m.name, description: m.d, url, sku: pr.slug, category: m.cat, image: imgs,
-      brand: { '@type': 'Brand', name: 'UNIT.FURNITURE' }, manufacturer: { '@id': SITE + '#org' } },
+    // не Product: без цены Google считает его ошибкой
+    { '@type': 'ItemPage', '@id': url + '#webpage', url, name: m.name, description: m.d, primaryImageOfPage: { '@type': 'ImageObject', url: imgs[0] }, image: imgs, publisher: { '@id': SITE + '#org' } },
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: plain(dict['crumb.home']), item: pageUrl(l, 'index') },
       { '@type': 'ListItem', position: 2, name: plain(dict['nav.catalog']), item: pageUrl(l, 'catalog') },
